@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Inventory &amp; Warehouse — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Database: {{ db_engine }} &bull; Role: {{ current_user_role|upper }}</div>
+      <h2>Inventory &amp; Warehouse System</h2>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <form method="GET" style="display:flex; gap:6px;">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search SKU, item, category..." style="padding:8px 12px; border:1px solid var(--border); border-radius:4px;">
+        <button type="submit" class="btn btn-outline" style="padding:8px 14px;">Search</button>
+      </form>
+      <a href="{{ url_for('inventory.printable_report') }}" class="btn btn-primary" style="padding:8px 16px;">Printable Report</a>
+    </div>
+  </div>
+
+  <!-- Totals -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Total Items</div>
+      <div class="stat-value">{{ stats.total_items }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total Units in Stock</div>
+      <div class="stat-value">{{ stats.total_qty }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Warehouses</div>
+      <div class="stat-value">{{ stats.total_warehouses }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Low Stock Alerts</div>
+      <div class="stat-value">{{ stats.low_stock_count }}</div>
+    </div>
+  </div>
+
+  <!-- Low Stock Alert -->
+  {% if low_stock %}
+  <div style="border:1px solid #111; background:#f5f5f5; padding:16px 20px; border-radius:var(--radius); margin-bottom:28px;">
+    <strong style="text-transform:uppercase; font-size:0.82rem; letter-spacing:0.06em;">&#9888; Low Stock Alert ({{ low_stock|length }} items at or below reorder level)</strong>
+    <div style="margin-top:8px; font-size:0.9rem; color:var(--text-grey);">
+      {% for l in low_stock %}
+        <span class="badge dark" style="margin-right:8px;">{{ l.sku }}: {{ l.name }} ({{ l.quantity }} left)</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stock In / Out / Transfer -->
+  <div style="border:1px solid var(--border); padding:20px; border-radius:var(--radius); background:var(--bg-light); margin-bottom:32px;">
+    <h3 style="margin-bottom:14px;">Record Stock In / Out / Transfer</h3>
+    <form action="{{ url_for('inventory.add_movement') }}" method="POST" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; align-items:end;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Item</label>
+        <select name="item_id" required>
+          {% for i in items %}
+            <option value="{{ i.id }}">{{ i.sku }} - {{ i.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Type</label>
+        <select name="movement_type">
+          <option value="IN">Stock IN</option>
+          <option value="OUT">Stock OUT</option>
+          <option value="TRANSFER">TRANSFER Warehouse</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Quantity</label>
+        <input type="number" name="quantity" value="1" min="1" required>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Warehouse</label>
+        <select name="warehouse_id">
+          {% for w in warehouses %}
+            <option value="{{ w.id }}">{{ w.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Note</label>
+        <input type="text" name="reference_note" placeholder="PO / Transfer note">
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:10px 16px;">Record</button>
+    </form>
+  </div>
+
+  <!-- Add Item -->
+  <div style="border:1px solid var(--border); padding:20px; border-radius:var(--radius); margin-bottom:24px;">
+    <h3 style="margin-bottom:14px;">Add Inventory Item</h3>
+    <form action="{{ url_for('inventory.add_item') }}" method="POST" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:12px; align-items:end;">
+      <div class="form-group" style="margin-bottom:0;"><label>SKU</label><input type="text" name="sku" placeholder="ZQ-001" required></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Name</label><input type="text" name="name" placeholder="Item Name" required></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Category</label><input type="text" name="category" value="Apparel"></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Price</label><input type="number" name="unit_price" required></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Qty</label><input type="number" name="quantity" value="10" required></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Reorder</label><input type="number" name="reorder_level" value="10"></div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Warehouse</label>
+        <select name="warehouse_id">{% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}</select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Supplier</label>
+        <select name="supplier_id">{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:10px 16px;">Add Item</button>
+    </form>
+  </div>
+
+  <!-- Items Table + Physical Count -->
+  <div class="table-wrap" style="margin-bottom:40px;">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Item</th>
+          <th>Warehouse</th>
+          <th>System Qty</th>
+          <th>Physical Count &amp; Edit</th>
+          <th>Reconcile</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td><strong>{{ i.sku }}</strong></td>
+          <td>{{ i.name }}<br><span style="font-size:0.78rem; color:var(--text-grey);">{{ i.category }} &bull; PKR {{ "{:,}".format(i.unit_price) }}</span></td>
+          <td>{{ i.warehouse_name or 'Main' }}</td>
+          <td>
+            <strong>{{ i.quantity }}</strong>
+            {% if i.quantity <= i.reorder_level %}<span class="badge dark">LOW</span>{% endif %}
+          </td>
+          <td>
+            <form action="{{ url_for('inventory.edit_item', item_id=i.id) }}" method="POST" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <input type="text" name="name" value="{{ i.name }}" style="width:130px; padding:4px; border:1px solid var(--border);">
+              <input type="number" name="unit_price" value="{{ i.unit_price }}" style="width:75px; padding:4px; border:1px solid var(--border);">
+              <input type="number" name="reorder_level" value="{{ i.reorder_level }}" style="width:55px; padding:4px; border:1px solid var(--border);" title="Reorder Level">
+              <input type="number" name="physical_count" value="{{ i.physical_count }}" style="width:60px; padding:4px; border:1px solid var(--border);" title="Physical Count">
+              <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:0.72rem;">Save</button>
+            </form>
+          </td>
+          <td>
+            {% if i.quantity != i.physical_count %}
+              <form action="{{ url_for('inventory.reconcile_item', item_id=i.id) }}" method="POST">
+                <button type="submit" class="btn btn-primary" style="padding:4px 8px; font-size:0.72rem;">Match Physical ({{ i.physical_count }})</button>
+              </form>
+            {% else %}
+              <span style="font-size:0.8rem; color:var(--text-grey);">&#10003; Matched</span>
+            {% endif %}
+          </td>
+          <td>
+            <form action="{{ url_for('inventory.delete_item', item_id=i.id) }}" method="POST">
+              <button type="submit" style="background:none; border:none; color:var(--text-grey); cursor:pointer; text-decoration:underline;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Warehouses & Suppliers -->
+  <div class="detail-grid" style="margin-bottom:40px;">
+    <div>
+      <h3 style="margin-bottom:12px;">Warehouses</h3>
+      <form action="{{ url_for('inventory.add_warehouse') }}" method="POST" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <input type="text" name="name" placeholder="Warehouse Name" required style="padding:8px; border:1px solid var(--border); flex:1;">
+        <input type="text" name="location" placeholder="Location" required style="padding:8px; border:1px solid var(--border); flex:1;">
+        <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Add</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Location</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for w in warehouses %}
+            <tr>
+              <td><strong>{{ w.name }}</strong></td>
+              <td>{{ w.location }}</td>
+              <td><form action="{{ url_for('inventory.delete_warehouse', w_id=w.id) }}" method="POST"><button type="submit" style="background:none; border:none; text-decoration:underline; cursor:pointer;">Delete</button></form></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="margin-bottom:12px;">Suppliers</h3>
+      <form action="{{ url_for('inventory.add_supplier') }}" method="POST" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <input type="text" name="name" placeholder="Supplier Name" required style="padding:8px; border:1px solid var(--border); flex:1;">
+        <input type="text" name="phone" placeholder="Phone" required style="padding:8px; border:1px solid var(--border); flex:1;">
+        <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Add</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for s in suppliers %}
+            <tr>
+              <td><strong>{{ s.name }}</strong></td>
+              <td>{{ s.phone }}</td>
+              <td><form action="{{ url_for('inventory.delete_supplier', s_id=s.id) }}" method="POST"><button type="submit" style="background:none; border:none; text-decoration:underline; cursor:pointer;">Delete</button></form></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Stock Movements -->
+  <h3 style="margin-bottom:12px;">Recent Stock Movements</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Qty</th><th>Warehouse</th><th>Note</th><th>By</th></tr></thead>
+      <tbody>
+        {% for m in movements %}
+        <tr>
+          <td style="font-size:0.8rem;">{{ m.created_at }}</td>
+          <td>{{ m.item_name }}</td>
+          <td><span class="badge dark">{{ m.movement_type }}</span></td>
+          <td><strong>{{ m.quantity }}</strong></td>
+          <td>{{ m.warehouse_name or '-' }}</td>
+          <td>{{ m.reference_note }}</td>
+          <td>{{ m.performed_by }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

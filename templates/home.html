@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Zouqee — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag">Zouqee Signature Collection</div>
+      <h1>Modern Craftsmanship.<br>Timeless Silhouettes.</h1>
+      <p>Discover curated Women's Pret and Men's Eastern essentials designed with breathable fabrics, clean tailoring, and effortless elegance.</p>
+      <div class="btn-group">
+        <a href="{{ url_for('women_wear') }}" class="btn btn-primary">Shop Women's Wear</a>
+        <a href="{{ url_for('men_wear') }}" class="btn btn-outline">Shop Men's Wear</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img src="{{ url_for('media', filename='uploaded_media_3_1796889419958.jpg') }}" alt="Zouqee Women's Collection">
+      <img src="{{ url_for('media', filename='uploaded_media_8_1796889419958.jpg') }}" alt="Zouqee Men's Collection">
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals Slideshow with Little Discount -->
+{% if new_arrivals %}
+<section class="container" style="padding-bottom: 10px;">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Limited Time Offer</div>
+      <h2>New Arrivals &mdash; Special Discounts</h2>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="moveSlide(-1)" class="btn btn-outline" style="padding:6px 14px;">&larr;</button>
+      <button type="button" onclick="moveSlide(1)" class="btn btn-outline" style="padding:6px 14px;">&rarr;</button>
+    </div>
+  </div>
+
+  <div style="position:relative; overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-light);">
+    <div id="newArrivalsTrack" style="display:flex; transition: transform 0.4s ease;">
+      {% for p in new_arrivals %}
+      {% set final_p = discounted_price(p.price, p.discount_percent) %}
+      <div style="min-width: 100%; display:grid; grid-template-columns: 1fr 1.2fr; gap:32px; align-items:center; padding:28px;">
+        <div>
+          <img src="{{ url_for('media', filename=p.image_filename) }}" alt="{{ p.name }}" style="width:100%; max-height:380px; object-fit:cover; border-radius:var(--radius); border:1px solid var(--border);">
+        </div>
+        <div>
+          <span class="badge dark" style="margin-bottom:12px;">New Arrival &bull; {{ p.discount_percent }}% OFF</span>
+          <h3 style="font-size:1.8rem; margin-bottom:10px;">{{ p.name }}</h3>
+          <p style="color:var(--text-grey); margin-bottom:18px;">{{ p.description }}</p>
+          <div style="margin-bottom:22px;">
+            <span style="font-size:1.5rem; font-weight:700;">PKR {{ "{:,}".format(final_p) }}</span>
+            {% if p.discount_percent > 0 %}
+              <span style="text-decoration:line-through; color:var(--text-muted); margin-left:10px;">PKR {{ "{:,}".format(p.price) }}</span>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-primary">Shop Now</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  let currentSlide = 0;
+  const totalSlides = {{ new_arrivals|length }};
+  function moveSlide(delta) {
+    currentSlide = (currentSlide + delta + totalSlides) % totalSlides;
+    document.getElementById('newArrivalsTrack').style.transform = `translateX(-${currentSlide * 100}%)`;
+  }
+  setInterval(() => moveSlide(1), 5000);
+</script>
+{% endif %}
+
+<section class="container">
+  <div class="section-header">
+    <h2>Women's Wear</h2>
+    <a href="{{ url_for('women_wear') }}">View All Women's &rarr;</a>
+  </div>
+  <div class="product-grid">
+    {% for p in women_products %}
+    <div class="product-card">
+      <a href="{{ url_for('product_detail', product_id=p.id) }}">
+        <img src="{{ url_for('media', filename=p.image_filename) }}" alt="{{ p.name }}">
+      </a>
+      <div class="product-info">
+        <div>
+          <div class="product-sub">{{ p.subcategory }}</div>
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="product-title">{{ p.name }}</a>
+          <div class="product-price">
+            PKR {{ "{:,}".format(discounted_price(p.price, p.discount_percent)) }}
+            {% if p.discount_percent > 0 %}
+              <span style="text-decoration:line-through; color:var(--text-muted); font-weight:400; font-size:0.82rem; margin-left:6px;">PKR {{ "{:,}".format(p.price) }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-outline" style="text-align:center; padding:9px 14px; font-size:0.8rem;">View &amp; Order</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container" style="padding-top: 10px;">
+  <div class="section-header">
+    <h2>Men's Wear</h2>
+    <a href="{{ url_for('men_wear') }}">View All Men's &rarr;</a>
+  </div>
+  <div class="product-grid">
+    {% for p in men_products %}
+    <div class="product-card">
+      <a href="{{ url_for('product_detail', product_id=p.id) }}">
+        <img src="{{ url_for('media', filename=p.image_filename) }}" alt="{{ p.name }}">
+      </a>
+      <div class="product-info">
+        <div>
+          <div class="product-sub">{{ p.subcategory }}</div>
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="product-title">{{ p.name }}</a>
+          <div class="product-price">
+            PKR {{ "{:,}".format(discounted_price(p.price, p.discount_percent)) }}
+            {% if p.discount_percent > 0 %}
+              <span style="text-decoration:line-through; color:var(--text-muted); font-weight:400; font-size:0.82rem; margin-left:6px;">PKR {{ "{:,}".format(p.price) }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-outline" style="text-align:center; padding:9px 14px; font-size:0.8rem;">View &amp; Order</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

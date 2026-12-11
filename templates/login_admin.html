@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal Login — Zouqee{% endblock %}
+
+{% block content %}
+<div class="auth-card" style="border-top: 4px solid #111111;">
+  <div class="product-sub">Restricted Access</div>
+  <h1>Admin Portal</h1>
+  <p class="sub">Sign in to view and manage customer orders.</p>
+  <form method="POST">
+    <div class="form-group">
+      <label>Admin Email</label>
+      <input type="email" name="email" placeholder="admin@zouqee.com" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Enter Admin Portal</button>
+  </form>
+</div>
+{% endblock %}

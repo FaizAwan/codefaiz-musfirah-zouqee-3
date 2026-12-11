@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Orders — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <h2>My Orders</h2>
+    <a href="{{ url_for('home') }}">Shop More &rarr;</a>
+  </div>
+
+  {% if order_details %}
+    {% for entry in order_details %}
+      {% set o = entry.order %}
+      <div style="border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 24px; overflow: hidden;">
+        <div style="background: var(--bg-light); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border);">
+          <div>
+            <strong>Order #{{ o.id }}</strong> &bull;
+            <span style="color: var(--text-grey); font-size: 0.88rem;">{{ o.created_at }}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <strong>PKR {{ "{:,}".format(o.total_amount) }}</strong>
+            <span class="badge dark">{{ o.status }}</span>
+          </div>
+        </div>
+        <div style="padding: 16px 20px;">
+          <p style="font-size: 0.88rem; color: var(--text-grey); margin-bottom: 12px;">
+            <strong>Deliver to:</strong> {{ o.shipping_address }} ({{ o.phone }})
+          </p>
+          <ul style="list-style: none;">
+            {% for item in entry.items %}
+              <li style="padding: 6px 0; border-top: 1px solid #f0f0f0; display:flex; justify-content:space-between; font-size:0.92rem;">
+                <span>{{ item.product_name }} (Size: {{ item.size }}) &times; {{ item.quantity }}</span>
+                <span>PKR {{ "{:,}".format(item.price * item.quantity) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align:center; padding: 64px 20px; border: 1px solid var(--border); border-radius: var(--radius);">
+      <h3 style="margin-bottom: 10px;">No orders yet</h3>
+      <p style="color: var(--text-grey); margin-bottom: 20px;">Once you place an order, you can track its status here.</p>
+      <a href="{{ url_for('home') }}" class="btn btn-primary">Explore Collection</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

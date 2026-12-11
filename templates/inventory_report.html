@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Printable Stock Report — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Zouqee Inventory &amp; Warehouse</div>
+      <h2>Stock Valuation &amp; Physical Count Report</h2>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="{{ url_for('inventory.dashboard') }}" class="btn btn-outline">Back to Inventory</a>
+      <button type="button" onclick="window.print()" class="btn btn-primary">Print Report</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Item Name</th>
+          <th>Warehouse</th>
+          <th>Supplier</th>
+          <th>Unit Price</th>
+          <th>System Qty</th>
+          <th>Physical Count</th>
+          <th>Stock Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td>{{ i.sku }}</td>
+          <td><strong>{{ i.name }}</strong></td>
+          <td>{{ i.warehouse_name or 'Main' }}</td>
+          <td>{{ i.supplier_name or '-' }}</td>
+          <td>PKR {{ "{:,}".format(i.unit_price) }}</td>
+          <td>{{ i.quantity }}</td>
+          <td>{{ i.physical_count }}</td>
+          <td><strong>PKR {{ "{:,}".format(i.unit_price * i.quantity) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px; text-align:right; font-size:1.2rem;">
+    <strong>Total Inventory Value: PKR {{ "{:,}".format(total_value) }}</strong>
+  </div>
+</section>
+{% endblock %}

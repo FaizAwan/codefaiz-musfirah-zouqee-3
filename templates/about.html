@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}About Zouqee{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-color: #111111; color: #ffffff;">
+  <div class="container" style="padding: 64px 24px;">
+    <div class="hero-tag" style="color: #b5b5b5;">Our Story</div>
+    <h1 style="font-size: 2.6rem; margin-bottom: 16px;">About Zouqee</h1>
+    <p style="color: #d4d4d4; max-width: 680px; font-size: 1.05rem;">
+      Zouqee is a contemporary clothing house built on understated luxury, breathable natural fabrics,
+      and refined tailoring for both men and women.
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="detail-grid">
+    <div>
+      <h2 style="font-size: 1.6rem; margin-bottom: 14px;">Crafted for Everyday Elegance</h2>
+      <p style="color: var(--text-grey); margin-bottom: 16px;">
+        Inspired by heritage South Asian textiles and modern monochrome aesthetics, Zouqee bridges
+        traditional silhouettes—from Farshi kurtas and embroidered organza to crisp Irish linen and
+        minimalist co-ord sets—with clean contemporary cuts.
+      </p>
+      <p style="color: var(--text-grey); margin-bottom: 24px;">
+        Every piece is thoughtfully finished for comfort, durability, and effortless styling across
+        casual, festive, and formal occasions.
+      </p>
+      <div class="btn-group">
+        <a href="{{ url_for('women_wear') }}" class="btn btn-primary">Explore Women's</a>
+        <a href="{{ url_for('men_wear') }}" class="btn btn-outline">Explore Men's</a>
+      </div>
+    </div>
+    <div>
+      <img src="{{ url_for('media', filename='uploaded_media_1_1796889419958.png') }}" alt="Zouqee Craftsmanship" class="detail-img">
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Super Admin Dashboard — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Executive Control</div>
+      <h2>Super Admin Dashboard</h2>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-value">{{ stats.total_users }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Active Admins</div>
+      <div class="stat-value">{{ stats.total_admins }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value">{{ stats.total_orders }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value">PKR {{ "{:,}".format(stats.total_revenue) }}</div>
+    </div>
+  </div>
+
+  <div class="detail-grid" style="grid-template-columns: 0.9fr 1.3fr; margin-bottom: 40px;">
+    <div style="border:1px solid var(--border); padding:24px; border-radius:var(--radius); background:var(--bg-light);">
+      <h3 style="margin-bottom:14px;">Create New Admin</h3>
+      <form action="{{ url_for('superadmin_create_admin') }}" method="POST">
+        <div class="form-group">
+          <label>Admin Name</label>
+          <input type="text" name="name" placeholder="Store Manager" required>
+        </div>
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" name="email" placeholder="manager@zouqee.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Create password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Admin Account</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.name }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge {% if u.role != 'customer' %}dark{% endif %}">{{ u.role }}</span></td>
+            <td>
+              {% if u.role != 'superadmin' %}
+              <form action="{{ url_for('superadmin_delete_user', user_id=u.id) }}" method="POST">
+                <button type="submit" style="background:none; border:none; color:var(--text-grey); cursor:pointer; text-decoration:underline;">Remove</button>
+              </form>
+              {% else %}
+                <span style="font-size:0.8rem; color:var(--text-muted);">Protected</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Checkout &amp; Payment — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Secure Checkout</div>
+      <h2>Delivery &amp; Payment</h2>
+    </div>
+    <a href="{{ url_for('view_cart') }}">&larr; Back to Cart</a>
+  </div>
+
+  <form method="POST" class="detail-grid" style="grid-template-columns: 1.35fr 0.85fr;">
+    <!-- Left: Delivery & Payment Method -->
+    <div style="display:flex; flex-direction:column; gap:24px;">
+      <div style="border:1px solid var(--border); border-radius:var(--radius); padding:24px; background:#fff;">
+        <h3 style="margin-bottom:16px;">1. Delivery Location &amp; Address</h3>
+        <div class="form-group">
+          <label>Select City / Area</label>
+          <select name="delivery_location" required>
+            <option value="Sindh, Karachi - Gulshan-e-Iqbal" {% if 'Karachi - Gulshan' in delivery_location %}selected{% endif %}>Sindh, Karachi - Gulshan-e-Iqbal</option>
+            <option value="Sindh, Karachi - DHA Phase 6" {% if 'DHA Phase 6' in delivery_location %}selected{% endif %}>Sindh, Karachi - DHA Phase 6</option>
+            <option value="Punjab, Lahore - Gulberg III" {% if 'Gulberg' in delivery_location %}selected{% endif %}>Punjab, Lahore - Gulberg III</option>
+            <option value="Punjab, Lahore - DHA Phase 5" {% if 'DHA Phase 5' in delivery_location %}selected{% endif %}>Punjab, Lahore - DHA Phase 5</option>
+            <option value="Islamabad - F-7 Markaz" {% if 'Islamabad' in delivery_location %}selected{% endif %}>Islamabad - F-7 Markaz</option>
+            <option value="Punjab, Rawalpindi - Saddar" {% if 'Rawalpindi' in delivery_location %}selected{% endif %}>Punjab, Rawalpindi - Saddar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full Street Address</label>
+          <textarea name="shipping_address" rows="3" placeholder="House / Flat No., Street, Landmark" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" name="phone" placeholder="03XX-XXXXXXX" required>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:var(--radius); padding:24px; background:#fff;">
+        <h3 style="margin-bottom:16px;">2. Select Payment Method</h3>
+        <div style="display:grid; gap:12px;">
+          <label style="display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--border); border-radius:var(--radius); cursor:pointer;">
+            <input type="radio" name="payment_method" value="Cash on Delivery" checked>
+            <div>
+              <strong>Cash on Delivery (COD)</strong>
+              <div style="font-size:0.82rem; color:var(--text-grey);">Pay in cash when your Zouqee parcel arrives.</div>
+            </div>
+          </label>
+
+          <label style="display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--border); border-radius:var(--radius); cursor:pointer;">
+            <input type="radio" name="payment_method" value="Credit / Debit Card">
+            <div>
+              <strong>Credit / Debit Card (Visa / Mastercard)</strong>
+              <div style="font-size:0.82rem; color:var(--text-grey);">Instant secure card payment.</div>
+            </div>
+          </label>
+
+          <label style="display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--border); border-radius:var(--radius); cursor:pointer;">
+            <input type="radio" name="payment_method" value="JazzCash / EasyPaisa">
+            <div>
+              <strong>JazzCash / EasyPaisa Mobile Wallet</strong>
+              <div style="font-size:0.82rem; color:var(--text-grey);">Pay directly from your mobile wallet.</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div style="border:1px solid var(--border); border-radius:var(--radius); padding:24px; background:var(--bg-light);">
+      <h3 style="margin-bottom:16px;">Order Summary</h3>
+      <div style="margin-bottom:16px;">
+        {% for item in items %}
+          {% set unit_p = discounted_price(item.price, item.discount_percent) %}
+          <div style="display:flex; justify-content:space-between; font-size:0.88rem; padding:8px 0; border-bottom:1px solid var(--border);">
+            <span>{{ item.name }} ({{ item.size }}) &times; {{ item.quantity }}</span>
+            <strong>PKR {{ "{:,}".format(unit_p * item.quantity) }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.92rem; margin-bottom:8px;">
+        <span>Subtotal</span>
+        <span>PKR {{ "{:,}".format(subtotal) }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.92rem; margin-bottom:14px;">
+        <span>Delivery Fee</span>
+        <span>{% if delivery_fee == 0 %}FREE{% else %}PKR {{ delivery_fee }}{% endif %}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700; padding-top:12px; border-top:1px solid var(--border); margin-bottom:18px;">
+        <span>Total Payable</span>
+        <span>PKR {{ "{:,}".format(total_amount) }}</span>
+      </div>
+
+      <p style="font-size:0.8rem; color:var(--text-grey); margin-bottom:16px;">
+        Confirmation will be sent to: <strong>{{ current_user_email }}</strong>
+      </p>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Confirm &amp; Place Order</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

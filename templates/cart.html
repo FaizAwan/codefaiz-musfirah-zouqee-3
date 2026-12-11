@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}My Cart — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <h2>My Cart</h2>
+    <a href="{{ url_for('home') }}">Continue Shopping &rarr;</a>
+  </div>
+
+  {% if items %}
+  <div class="detail-grid" style="grid-template-columns: 1.4fr 0.8fr;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Size</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          {% set unit_p = discounted_price(item.price, item.discount_percent) %}
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src="{{ url_for('media', filename=item.image_filename) }}" alt="{{ item.name }}" style="width:52px; height:64px; object-fit:cover; object-position:top center; border-radius:4px; flex-shrink:0;">
+                <strong>{{ item.name }}</strong>
+              </div>
+            </td>
+            <td>{{ item.size }}</td>
+            <td>PKR {{ "{:,}".format(unit_p) }}</td>
+            <td>
+              <form action="{{ url_for('update_cart', item_id=item.id) }}" method="POST" style="display:flex; gap:6px; align-items:center;">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="10" style="width:60px; padding:5px; border:1px solid var(--border); border-radius:4px;">
+                <button type="submit" class="btn btn-outline" style="padding:5px 10px; font-size:0.75rem;">Update</button>
+              </form>
+            </td>
+            <td><strong>PKR {{ "{:,}".format(unit_p * item.quantity) }}</strong></td>
+            <td>
+              <form action="{{ url_for('remove_from_cart', item_id=item.id) }}" method="POST">
+                <button type="submit" style="background:none; border:none; color:var(--text-grey); cursor:pointer; text-decoration:underline;">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="border: 1px solid var(--border); padding: 24px; border-radius: var(--radius); background: var(--bg-light);">
+      <h3 style="margin-bottom: 16px;">Cart Summary</h3>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span>Subtotal</span>
+        <strong>PKR {{ "{:,}".format(total) }}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:18px; font-size:0.88rem; color:var(--text-grey);">
+        <span>Delivery</span>
+        <span>{% if total >= 5000 %}FREE{% else %}PKR 145{% endif %}</span>
+      </div>
+      <a href="{{ url_for('checkout_page') }}" class="btn btn-primary" style="width:100%; text-align:center;">Proceed to Checkout</a>
+    </div>
+  </div>
+  {% else %}
+  <div style="text-align:center; padding: 64px 20px; border: 1px solid var(--border); border-radius: var(--radius);">
+    <h3 style="margin-bottom: 10px;">Your cart is empty</h3>
+    <p style="color: var(--text-grey); margin-bottom: 20px;">Explore our Women's and Men's collections to add items.</p>
+    <a href="{{ url_for('home') }}" class="btn btn-primary">Shop Now</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

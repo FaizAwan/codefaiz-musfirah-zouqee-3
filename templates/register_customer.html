@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Zouqee{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Create Customer Account</h1>
+  <p class="sub">Join Zouqee for seamless shopping and order tracking.</p>
+  <form method="POST">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" name="name" placeholder="Ayesha Khan" required>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="you@example.com" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Create a password" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+  </form>
+  <p style="margin-top: 18px; font-size: 0.88rem; color: var(--text-grey); text-align: center;">
+    Already have an account? <a href="{{ url_for('customer_login') }}" style="text-decoration: underline; color: var(--text-black);">Sign In</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Admin Order System — Zouqee{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="section-header">
+    <div>
+      <div class="product-sub">Admin Order Management</div>
+      <h2>Customer Orders</h2>
+    </div>
+    <form method="GET" style="display:flex; gap:10px; align-items:center;">
+      <select name="status" onchange="this.form.submit()" style="padding:8px 12px; border:1px solid var(--border); border-radius:4px;">
+        {% for s in ['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'] %}
+          <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value">{{ stats.total_orders }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Pending Orders</div>
+      <div class="stat-value">{{ stats.pending_orders }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Gross Revenue</div>
+      <div class="stat-value">PKR {{ "{:,}".format(stats.total_revenue) }}</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Address &amp; Phone</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in order_details %}
+          {% set o = entry.order %}
+          <tr>
+            <td><strong>#{{ o.id }}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">{{ o.created_at }}</span></td>
+            <td>{{ o.customer_name }}<br><span style="font-size:0.8rem; color:var(--text-grey);">{{ o.customer_email }}</span></td>
+            <td>
+              {% for item in entry.items %}
+                <div style="font-size:0.85rem;">{{ item.product_name }} ({{ item.size }}) &times; {{ item.quantity }}</div>
+              {% endfor %}
+            </td>
+            <td style="font-size:0.85rem;">{{ o.shipping_address }}<br>{{ o.phone }}</td>
+            <td><strong>PKR {{ "{:,}".format(o.total_amount) }}</strong></td>
+            <td><span class="badge dark">{{ o.status }}</span></td>
+            <td>
+              <form action="{{ url_for('admin_update_order_status', order_id=o.id) }}" method="POST" style="display:flex; gap:6px;">
+                <select name="status" style="padding:6px; border:1px solid var(--border); border-radius:4px; font-size:0.82rem;">
+                  {% for s in ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'] %}
+                    <option value="{{ s }}" {% if o.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary" style="padding:6px 10px; font-size:0.75rem;">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:var(--text-grey);">No orders found for this filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Product CRUD Management -->
+  <div class="section-header" style="margin-top:48px;">
+    <div>
+      <div class="product-sub">Inventory Management</div>
+      <h2>Products (Add / Update / Delete)</h2>
+    </div>
+  </div>
+
+  <div style="border:1px solid var(--border); padding:20px; border-radius:var(--radius); background:var(--bg-light); margin-bottom:24px;">
+    <h4 style="margin-bottom:12px;">Add New Product</h4>
+    <form action="{{ url_for('admin_add_product') }}" method="POST" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; align-items:end;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Name</label>
+        <input type="text" name="name" placeholder="Product Name" required>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Category</label>
+        <select name="category">
+          <option value="women">Women</option>
+          <option value="men">Men</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Price (PKR)</label>
+        <input type="number" name="price" min="100" required>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Discount %</label>
+        <input type="number" name="discount_percent" value="0" min="0" max="90">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Description</label>
+        <input type="text" name="description" placeholder="Short description" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:10px 16px;">Add Product</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price &amp; Discount</th>
+          <th>Update</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>{{ p.category|upper }}</td>
+          <td>PKR {{ "{:,}".format(p.price) }} ({{ p.discount_percent }}% OFF)</td>
+          <td>
+            <form action="{{ url_for('admin_update_product', product_id=p.id) }}" method="POST" style="display:flex; gap:6px; align-items:center;">
+              <input type="number" name="price" value="{{ p.price }}" style="width:90px; padding:5px; border:1px solid var(--border); border-radius:4px;">
+              <input type="number" name="discount_percent" value="{{ p.discount_percent }}" min="0" max="90" style="width:60px; padding:5px; border:1px solid var(--border); border-radius:4px;">
+              <button type="submit" class="btn btn-outline" style="padding:5px 10px; font-size:0.75rem;">Save</button>
+            </form>
+          </td>
+          <td>
+            <form action="{{ url_for('admin_delete_product', product_id=p.id) }}" method="POST">
+              <button type="submit" style="background:none; border:none; color:var(--text-grey); cursor:pointer; text-decoration:underline;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
